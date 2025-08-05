@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OY Jewels Store Launch</title>
+    <link href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Comic Neue', cursive; /* Changed to happy casual font */
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.7);
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Dark Red/Black Animated Background */
+        .background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: linear-gradient(-45deg, 
+                #5e0909,  /* Red */
+                #400000); /* Dark Maroon */
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Welcome Text Animation */
+        .welcome-container {
+            text-align: center;
+            margin-bottom: 2rem;
+            animation: fadeIn 2s ease-out, pulse 3s infinite;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .welcome-title {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            color: #ffffff;
+            font-weight: bold;
+        }
+
+        .welcome-subtitle {
+            font-size: 1.5rem;
+            color: #ff9999;
+        }
+
+        /* Countdown Container */
+        .countdown-container {
+            text-align: center;
+            padding: 2rem;
+            border-radius: 15px;
+            backdrop-filter: blur(5px);
+            border: 1px solid #800000;
+            box-shadow: 0 0 20px rgba(255, 0, 0, 0.3);
+            z-index: 10;
+            animation: fadeIn 1.5s ease-out;
+        }
+
+        .countdown-title {
+            font-size: 1.8rem;
+            margin-bottom: 1rem;
+            color: #ffffff;
+        }
+
+        .countdown {
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+        }
+
+        .countdown-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-width: 80px;
+        }
+
+        .countdown-number {
+            font-size: 3rem;
+            font-weight: bold;
+            color: #ffffff;
+        }
+
+        .countdown-label {
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: bold;
+            color: #ff9999;
+        }
+
+        /* Floating embers */
+        .embers {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+
+        .ember {
+            position: absolute;
+            background: radial-gradient(circle, #ff4500, #ff0000, transparent 70%);
+            border-radius: 50%;
+            animation: float linear infinite;
+            filter: blur(1px);
+        }
+
+        @keyframes float {
+            to { transform: translateY(-100vh) rotate(360deg); }
+        }
+
+        /* Spaghetti Animation */
+        .spaghetti {
+            position: absolute;
+            width: 100px;
+            height: 4px;
+            background: linear-gradient(to right, #ff4500, #ff0000, #ff4500);
+            animation: fly 3s linear forwards;
+            transform-origin: left center;
+            z-index: 5;
+            filter: blur(0.5px);
+        }
+
+        @keyframes fly {
+            0% { transform: rotate(0deg) translateX(0); opacity: 1; }
+            100% { transform: rotate(360deg) translateX(500px); opacity: 0; }
+        }
+
+        canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        @media (max-width: 600px) {
+            .welcome-title { font-size: 2rem; }
+            .welcome-subtitle { font-size: 1.2rem; }
+            .countdown { flex-direction: column; gap: 0.5rem; }
+            .countdown-number { font-size: 2rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="background"></div>
+    <div class="embers" id="embers"></div>
+    
+    <div class="welcome-container">
+        <h1 class="welcome-title">🎉 The Countdown Begins!</h1>
+        <p class="welcome-subtitle">OY Jewells Launches In Just!
+Stay Tuned!</p>
+    </div>
+    
+    <div class="countdown-container">
+        <h2 class="countdown-title">Countdown to Launch</h2>
+        <div class="countdown">
+            <div class="countdown-item">
+                <span class="countdown-number" id="hours">18</span>
+                <span class="countdown-label">Hours</span>
+            </div>
+            <div class="countdown-item">
+                <span class="countdown-number" id="minutes">40</span>
+                <span class="countdown-label">Minutes</span>
+            </div>
+            <div class="countdown-item">
+                <span class="countdown-number" id="seconds">00</span>
+                <span class="countdown-label">Seconds</span>
+            </div>
+        </div>
+    </div>
+
+    <canvas id="confetti-canvas"></canvas>
+
+    <script>
+        // Set the countdown duration to 18 hours and 40 minutes (in milliseconds)
+        const countdownDuration = (18 * 60 * 60 * 1000) + (40 * 60 * 1000);
+        
+        // Calculate the end time
+        const endTime = new Date().getTime() + countdownDuration;
+        
+        // Create floating embers
+        function createEmbers() {
+            const embersContainer = document.getElementById('embers');
+            const emberCount = 20;
+            
+            for (let i = 0; i < emberCount; i++) {
+                const ember = document.createElement('div');
+                ember.className = 'ember';
+                
+                const size = Math.random() * 15 + 5;
+                const left = Math.random() * 100;
+                const animationDuration = Math.random() * 20 + 10;
+                const delay = Math.random() * 5;
+                
+                ember.style.width = `${size}px`;
+                ember.style.height = `${size}px`;
+                ember.style.left = `${left}vw`;
+                ember.style.bottom = `-${size}px`;
+                ember.style.animationDuration = `${animationDuration}s`;
+                ember.style.animationDelay = `${delay}s`;
+                ember.style.opacity = Math.random() * 0.7 + 0.3;
+                
+                embersContainer.appendChild(ember);
+            }
+        }
+        
+        // Load confetti library
+        function loadConfetti() {
+            return new Promise((resolve) => {
+                if (typeof confetti !== 'undefined') return resolve();
+                const script = document.createElement('script');
+                script.src = 'https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js';
+                script.onload = resolve;
+                document.head.appendChild(script);
+            });
+        }
+
+        // Confetti function (gold/red themed)
+        async function fireConfetti() {
+            await loadConfetti();
+            
+            const duration = 3 * 1000;
+            const animationEnd = Date.now() + duration;
+            const defaults = { 
+                startVelocity: 30, 
+                spread: 360, 
+                ticks: 60, 
+                zIndex: 0,
+                colors: ['#ffcc00', '#ff0000', '#800000', '#ff9900'] // Gold/red palette
+            };
+
+            const randomInRange = (min, max) => Math.random() * (max - min) + min;
+
+            const interval = setInterval(() => {
+                const timeLeft = animationEnd - Date.now();
+
+                if (timeLeft <= 0) {
+                    return clearInterval(interval);
+                }
+
+                const particleCount = 50 * (timeLeft / duration);
+                
+                // Left side confetti
+                confetti({
+                    ...defaults,
+                    particleCount,
+                    origin: { x: randomInRange(0.1, 0.3), y: Math.random() - 0.2 }
+                });
+                
+                // Right side confetti
+                confetti({
+                    ...defaults,
+                    particleCount,
+                    origin: { x: randomInRange(0.7, 0.9), y: Math.random() - 0.2 }
+                });
+            }, 200);
+        }
+
+        // Start periodic confetti (every 30 seconds)
+        function startConfettiSchedule() {
+            fireConfetti(); // Fire immediately on load
+            setInterval(fireConfetti, 30 * 1000); // Every 30 seconds
+        }
+
+        // Update the countdown every second
+        const countdown = setInterval(function() {
+            const now = new Date().getTime();
+            const remainingTime = endTime - now;
+            
+            // Calculate hours, minutes, seconds
+            const hours = Math.floor((remainingTime % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((remainingTime % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((remainingTime % (1000 * 60)) / 1000);
+            
+            // Display the result
+            document.getElementById('hours').textContent = String(hours).padStart(2, '0');
+            document.getElementById('minutes').textContent = String(minutes).padStart(2, '0');
+            document.getElementById('seconds').textContent = String(seconds).padStart(2, '0');
+            
+            // If the countdown is finished
+            if (remainingTime < 0) {
+                clearInterval(countdown);
+                document.getElementById('hours').textContent = '00';
+                document.getElementById('minutes').textContent = '00';
+                document.getElementById('seconds').textContent = '00';
+                document.querySelector('.countdown-title').textContent = 'WE ARE LIVE!';
+                
+                // Final celebration
+                fireConfetti();
+                startSpaghetti();
+            }
+        }, 1000);
+
+        // Spaghetti animation
+        function startSpaghetti() {
+            function createSpaghetti() {
+                const spaghetti = document.createElement('div');
+                spaghetti.className = 'spaghetti';
+                
+                const leftPos = 50 + (Math.random() * 20 - 10);
+                const topPos = 50 + (Math.random() * 20 - 10);
+                const rotation = Math.random() * 360;
+                const length = 50 + Math.random() * 100;
+                
+                spaghetti.style.left = `${leftPos}%`;
+                spaghetti.style.top = `${topPos}%`;
+                spaghetti.style.transform = `rotate(${rotation}deg)`;
+                spaghetti.style.width = `${length}px`;
+                
+                document.body.appendChild(spaghetti);
+                
+                setTimeout(() => {
+                    spaghetti.remove();
+                }, 3000);
+            }
+            
+            for (let i = 0; i < 100; i++) {
+                setTimeout(createSpaghetti, i * 150);
+            }
+        }
+
+        // Initialize everything
+        createEmbers();
+        startConfettiSchedule();
+    </script>
+</body>
+</html>
